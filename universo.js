@@ -102,7 +102,7 @@ try {
   document.body.innerHTML = '<p class="sin-webgl">Abre esta página en Chrome o Safari actualizado para ver nuestro universo 💛</p>';
   throw e;
 }
-const PR = Math.min(window.devicePixelRatio || 1, ES_CEL ? 1.6 : 2);
+const PR = Math.min(window.devicePixelRatio || 1, ES_CEL ? 1.5 : 2);
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(0x020108, 1);
@@ -327,6 +327,7 @@ function geoInstancias(n, atributos) {
 function mallaParticulas(geo, material) {
   const m = new THREE.Mesh(geo, material);
   m.frustumCulled = false;
+  m.renderOrder = -10;
   return m;
 }
 // Convierte un tamaño en píxeles en el planito que se ve en pantalla
@@ -398,9 +399,10 @@ const N_ESTRELLAS = ES_CEL ? 5000 : 10000;
     tw[i] = rand();
   }
 
-  // estrellas que vamos pasando
+  // estrellas que vamos pasando (van en la capa sin resplandor: su brillo ya viene dibujado,
+  // y el resplandor de cámara les hacía cuadritos alrededor)
   const geoP = geoInstancias(n, { aBase: [base, 3], aColor: [col, 3], aBrillo: [bri, 1], aTw: [tw, 1] });
-  escena.add(
+  escenaFotos.add(
     mallaParticulas(
       geoP,
       new THREE.ShaderMaterial({
@@ -488,7 +490,7 @@ const N_ESTRELLAS = ES_CEL ? 5000 : 10000;
 
 // Vía Láctea al fondo: una franja de miles de estrellas finitas con su neblina
 {
-  const n = ES_CEL ? 8000 : 16000;
+  const n = ES_CEL ? 6000 : 16000;
   const qBanda = new THREE.Quaternion().setFromEuler(new THREE.Euler(1.12, 0, 0.5));
   const direccion = (lat, lon) =>
     new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).applyQuaternion(qBanda);
@@ -505,7 +507,7 @@ const N_ESTRELLAS = ES_CEL ? 5000 : 10000;
     tw[i] = rand();
   }
   const geo = geoInstancias(n, { aPos: [pos, 3], aColor: [col, 3], aBrillo: [bri, 1], aTw: [tw, 1] });
-  escena.add(
+  escenaFotos.add(
     mallaParticulas(
       geo,
       new THREE.ShaderMaterial({
@@ -1073,7 +1075,7 @@ const finalU = {
   uLatido: { value: 0 },
   uResolucion: U_RES,
 };
-const N_FINAL = ES_CEL ? 14000 : 32000;
+const N_FINAL = ES_CEL ? 11000 : 32000;
 const capaFinal = (() => {
   const n = N_FINAL;
   const ini = new Float32Array(n * 3), cor = new Float32Array(n * 3), col = new Float32Array(n * 3);
@@ -1471,8 +1473,11 @@ let relojCorazon = 0;
 let relojFotos = 3;
 let morph = 0;
 
+let fpsMedido = 60;
 function animar() {
-  const dt = Math.min(reloj.getDelta(), 0.05);
+  const dtReal = reloj.getDelta();
+  fpsMedido += (1 / Math.max(dtReal, 0.001) - fpsMedido) * 0.05;
+  const dt = Math.min(dtReal, 0.1);
   const t = (uniformes.uTiempo.value += dt);
 
   // velocidad de la nave
@@ -1586,13 +1591,13 @@ function animar() {
   }
 
   // corazón final
-  morph += (morphObjetivo - morph) * (1 - Math.exp(-(morphObjetivo > morph ? 0.55 : 1.6) * dt));
+  morph += (morphObjetivo - morph) * (1 - Math.exp(-(morphObjetivo > morph ? 0.7 : 1.6) * dt));
   if (Math.abs(morphObjetivo - morph) < 0.0005) morph = morphObjetivo;
   finalU.uMorph.value = morph;
   finalU.uLatido.value = morph * (0.035 * Math.pow(Math.sin(t * 2.3), 10) + 0.02 * Math.pow(Math.sin(t * 2.3 + 0.45), 10));
   if (fotoCorazon && fotoCorazon.visible) {
-    const obj = morph > 0.95 ? 0.95 : 0;
-    fotoCorazon.material.opacity += (obj - fotoCorazon.material.opacity) * (1 - Math.exp(-dt * 0.9));
+    const obj = morph > 0.85 ? 0.95 : 0;
+    fotoCorazon.material.opacity += (obj - fotoCorazon.material.opacity) * (1 - Math.exp(-dt * 1.8));
     const tamF = (finalU.uTamCorazon.value / 0.48) * (1 + finalU.uLatido.value);
     fotoCorazon.scale.set(tamF, tamF, 1);
   }
@@ -1621,6 +1626,15 @@ window.__universo = {
   escena,
   escenaFotos,
   bloom,
+  get fotoCorazon() {
+    return fotoCorazon;
+  },
+  get morph() {
+    return morph;
+  },
+  get fps() {
+    return fpsMedido;
+  },
   crearFotoCorazon,
   fotosCorazon,
 };
