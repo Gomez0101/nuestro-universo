@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020108" />
+  <title>Nuestro universo ✦</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Great+Vibes&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="escena" aria-label="Un viaje por el espacio con nuestros recuerdos"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="etiquetas" aria-hidden="true"></div>
+
+  <!-- Introducción -->
+  <section id="intro" class="intro">
+    <p class="linea" data-ms="900">Dicen que hay más de dos billones de galaxias…</p>
+    <p class="linea" data-ms="3700">y en cada una, miles de millones de estrellas.</p>
+    <p class="linea grande" data-ms="6700">Y aun así, de todo el universo…</p>
+    <p class="linea firma" data-ms="9500">te encontré a ti.</p>
+    <button id="entrar" class="btn-entrar linea" data-ms="11800">Entrar a nuestro universo</button>
+  </section>
+
+  <!-- Título mientras se explora -->
+  <header id="titulo" class="titulo">
+    <h1>Nuestro universo</h1>
+    <p id="pista">Mantén presionado para acelerar · toca los corazones 💜</p>
+  </header>
+
+  <!-- Constelación de progreso -->
+  <nav id="constelacion" class="constelacion" aria-label="Recuerdos"></nav>
+
+  <!-- Vista de un recuerdo -->
+  <section id="memoria" class="memoria" aria-hidden="true">
+    <div class="mem-card" role="dialog" aria-modal="true" aria-labelledby="mem-titulo">
+      <div class="mem-foto"><img id="mem-img" alt="" /></div>
+      <p class="mem-num" id="mem-num"></p>
+      <h2 class="mem-titulo" id="mem-titulo"></h2>
+      <p class="mem-texto" id="mem-texto"></p>
+      <button class="mem-volver" id="mem-volver">Volver a nuestro universo</button>
+    </div>
+  </section>
+
+  <!-- Final -->
+  <section id="final" class="final" aria-live="polite">
+    <p class="final-top" id="final-top"></p>
+    <div class="final-bottom">
+      <p id="final-bottom"></p>
+      <p class="final-firma" id="final-firma"></p>
+      <button id="otra-vez" class="btn-sutil">Ver nuestro universo otra vez</button>
+    </div>
+  </section>
+
+  <div id="flash" class="flash"></div>
+  <div id="cargando" class="cargando">✦</div>
+  <button id="musica" class="musica" aria-label="Pausar o reanudar la música" hidden>♪</button>
+  <audio id="audio" loop preload="auto"></audio>
+
+  <script type="module" src="universo.js"></script>
+</body>
+</html>
